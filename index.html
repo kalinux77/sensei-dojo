@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <title>Sensei — Karate Dojo PWA</title>
+  <style>
+    :root {
+      --bg: #0b0f19; --bg-grad: radial-gradient(circle at top right, #2a121d 0%, #0b0f19 55%);
+      --card: #131826; --card-2: #1b2234; --text: #f8fafc; --muted: #94a3b8;
+      --accent: #e11d48; --accent-2: #be123c; --ok: #22c55e; --warn: #eab308; --border: #252f47;
+    }
+    body.t-blue { --bg:#081226; --bg-grad:radial-gradient(circle at top right,#0f294a 0%,#081226 55%); --card:#0f1c36; --card-2:#16284c; --accent:#2563eb; --accent-2:#1d4ed8; --border:#223966; }
+    body.t-green { --bg:#071713; --bg-grad:radial-gradient(circle at top right,#0d3328 0%,#071713 55%); --card:#0e241e; --card-2:#15352c; --accent:#10b981; --accent-2:#059669; --border:#1e473b; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); background-image:var(--bg-grad); background-attachment:fixed; color:var(--text); padding:14px 14px 92px; line-height:1.45; }
+    .wrap { max-width:780px; margin:0 auto; }
+    .hidden { display:none!important; }
+    .hero { background:var(--card); border:1px solid var(--border); border-radius:22px; padding:16px; margin-bottom:14px; }
+    .hero-top { display:flex; gap:14px; align-items:center; margin-bottom:14px; }
+    .logo { position:relative; width:58px; height:58px; border-radius:16px; background:linear-gradient(135deg,var(--accent),#9f1239); display:flex; align-items:center; justify-content:center; font-size:1.65rem; font-weight:800; color:#fff; flex-shrink:0; overflow:hidden; cursor:pointer; border:2px solid rgba(255,255,255,.15); }
+    .logo img { width:100%; height:100%; object-fit:cover; display:block; }
+    .logo-cam { position:absolute; right:2px; bottom:2px; background:rgba(0,0,0,.72); color:#fff; font-size:.65rem; padding:2px 4px; border-radius:6px; line-height:1; }
+    .title-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .title-row h1 { font-size:1.35rem; font-weight:800; }
+    .tag { font-size:.72rem; padding:3px 10px; border-radius:999px; background:rgba(225,29,72,.16); color:#fda4af; border:1px solid rgba(225,29,72,.35); font-weight:600; }
+    .sub { font-size:.8rem; color:var(--muted); margin-top:3px; }
+    .badges { display:flex; gap:8px; flex-wrap:wrap; }
+    .pill { display:inline-flex; align-items:center; gap:7px; font-size:.78rem; font-weight:600; padding:7px 12px; border-radius:999px; border:1px solid var(--border); background:var(--card-2); color:var(--text); cursor:pointer; }
+    .dot { width:8px; height:8px; border-radius:50%; background:var(--ok); }
+    .g2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+    .g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+    @media (max-width:520px) { .g3 { grid-template-columns:1fr; } }
+    .stat { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:14px; }
+    .stat-l { font-size:.78rem; color:var(--muted); margin-bottom:6px; }
+    .stat-v { font-size:1.6rem; font-weight:800; line-height:1.1; }
+    .stat-v.sm { font-size:1.05rem; }
+    .stat-f { font-size:.72rem; color:var(--muted); margin-top:6px; }
+    .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:#fb7185; }
+    .strip { display:flex; justify-content:space-between; gap:10px; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:12px 16px; margin-bottom:14px; }
+    .strip span { display:block; font-size:.74rem; color:var(--muted); }
+    .strip strong { font-size:.98rem; color:var(--ok); }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:15px; margin-bottom:14px; }
+    .card h2 { font-size:1rem; margin-bottom:10px; }
+    .head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+    .head h2 { margin-bottom:0; }
+    .stack { display:flex; flex-direction:column; gap:9px; }
+    .r2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .filt { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+    .lbl { display:block; font-size:.72rem; color:var(--muted); margin-bottom:3px; }
+    input, select, button { font:inherit; border-radius:12px; border:1px solid var(--border); padding:10px 12px; }
+    input, select { background:var(--card-2); color:var(--text); width:100%; }
+    .date-i { max-width:160px; }
+    .btn { background:var(--accent); color:#fff; border:none; font-weight:700; cursor:pointer; padding:12px; }
+    .btn-sec { background:var(--card-2); color:var(--text); border:1px solid var(--border); font-weight:600; cursor:pointer; padding:10px 12px; }
+    .item { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; padding:12px; background:var(--card-2); border-radius:14px; margin-bottom:8px; flex-wrap:wrap; }
+    .it-t { font-weight:700; font-size:.95rem; }
+    .it-m { font-size:.76rem; color:var(--muted); margin-top:3px; }
+    .b { font-size:.7rem; padding:2px 8px; border-radius:999px; font-weight:700; margin-left:5px; }
+    .b.p { background:rgba(34,197,94,.18); color:#86efac; }
+    .b.l { background:rgba(234,179,8,.18); color:#fde047; }
+    .b.a { background:rgba(244,63,94,.18); color:#fda4af; }
+    .b.n { background:rgba(148,163,184,.18); color:#cbd5e1; }
+    .acts { display:flex; gap:5px; flex-wrap:wrap; }
+    .ab { padding:6px 9px; font-size:.78rem; font-weight:700; border:none; cursor:pointer; }
+    .ab-ok { background:var(--ok); color:#052e16; }
+    .ab-l { background:var(--warn); color:#422006; }
+    .ab-no { background:#334155; color:#f8fafc; }
+    .ab-e { background:transparent; color:#93c5fd; border:1px solid var(--border); padding:6px 10px; font-size:.78rem; cursor:pointer; }
+    .ab-d { background:transparent; color:var(--muted); border:1px solid var(--border); padding:6px 10px; font-size:.78rem; cursor:pointer; }
+    .empty { text-align:center; color:var(--muted); font-size:.86rem; padding:16px 0; }
+    .prof { text-align:center; padding:20px 16px; }
+    .av { width:84px; height:84px; border-radius:22px; margin:0 auto 10px; background:linear-gradient(135deg,var(--accent),#9f1239); border:2px solid var(--accent); display:flex; align-items:center; justify-content:center; font-size:2.1rem; font-weight:800; color:#fff; overflow:hidden; cursor:pointer; }
+    .av img { width:100%; height:100%; object-fit:cover; display:block; }
+    .gbtn { margin:10px auto; background:#fff; color:#111827; border:none; font-weight:700; display:inline-flex; align-items:center; gap:8px; padding:11px 16px; cursor:pointer; }
+    .gbtn span { color:#ea4335; font-weight:900; font-size:1.05rem; }
+    .note-box { font-size:.76rem; color:var(--muted); background:var(--card-2); padding:10px 12px; border-radius:12px; text-align:left; margin-top:10px; }
+    .nav { position:fixed; left:0; right:0; bottom:0; background:rgba(15,21,35,.96); backdrop-filter:blur(12px); border-top:1px solid var(--border); display:grid; grid-template-columns:repeat(4,1fr); padding:6px 6px calc(6px + env(safe-area-inset-bottom)); z-index:50; }
+    .nb { background:transparent; border:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 4px; font-size:.72rem; font-weight:600; cursor:pointer; }
+    .nb i { font-style:normal; font-size:1.2rem; line-height:1; }
+    .nb.active { color:var(--accent); }
+  </style>
+</head>
+<body>
+  <input id="galleryInput" type="file" accept="image/*" style="position:fixed;left:-9999px;opacity:0;" />
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-top">
+        <div id="heroLogo" class="logo" title="Galereyadan rasm tanlash"><span id="heroLogoInner">道</span><span class="logo-cam">📷</span></div>
+        <div>
+          <div class="title-row"><h1 id="heroTitle">Sensei</h1><span class="tag">Karate Dojo PWA</span></div>
+          <p id="heroSub" class="sub">O'quvchilar bazasi, kunlik davomat, to'lovlar va sinxronlash</p>
+        </div>
+      </div>
+      <div class="badges">
+        <div class="pill"><span id="dot" class="dot"></span><span id="syncTxt">Firestore ulanmoqda...</span></div>
+        <button type="button" id="themeBtn" class="pill">🎨 Fon / Mavzu</button>
+      </div>
+    </section>
+
+    <main id="p-home">
+      <div class="g2">
+        <div class="stat"><div class="stat-l">Jami o'quvchilar</div><div id="sTot" class="stat-v">0</div><div class="stat-f">Faol ro'yxatda</div></div>
+        <div class="stat"><div class="stat-l">Bugun kelganlar</div><div id="sOk" class="stat-v ok">0</div><div id="sDate" class="stat-f">Sana: —</div></div>
+        <div class="stat"><div class="stat-l">Sababli / Kechikkan</div><div id="sLate" class="stat-v warn">0</div><div class="stat-f">Bugungi mashg'ulot</div></div>
+        <div class="stat"><div class="stat-l">Kelmaganlar</div><div id="sNo" class="stat-v bad">0</div><div class="stat-f">Belgilanmagan/yo'q</div></div>
+      </div>
+      <div class="strip">
+        <div><span>Oylik tushum</span><strong id="hMonth">0 so'm</strong></div>
+        <div><span>Yillik tushum</span><strong id="hYear">0 so'm</strong></div>
+      </div>
+      <section class="card">
+        <div class="head"><h2>📋 Kunlik Davomat</h2><input id="attDate" type="date" class="date-i" /></div>
+        <div class="filt">
+          <select id="grpSel"><option value="all">Barcha guruhlar</option><option value="Kichik guruh">Kichik guruh</option><option value="O'rta guruh">O'rta guruh</option><option value="Katta guruh">Katta guruh</option></select>
+          <input id="qInp" type="search" placeholder="Qidiruv (ism)..." />
+        </div>
+        <div id="attList"></div>
+      </section>
+    </main>
+
+    <main id="p-payments" class="hidden">
+      <div class="g3">
+        <div class="stat"><div class="stat-l">Haftalik tushum</div><div id="sumW" class="stat-v sm ok">0 so'm</div><div id="rngW" class="stat-f">—</div></div>
+        <div class="stat"><div class="stat-l">Oylik tushum</div><div id="sumM" class="stat-v sm ok">0 so'm</div><div id="rngM" class="stat-f">—</div></div>
+        <div class="stat"><div class="stat-l">Yillik tushum</div><div id="sumY" class="stat-v sm ok">0 so'm</div><div id="rngY" class="stat-f">—</div></div>
+      </div>
+      <section class="card">
+        <h2>💰 To'lov yozish</h2>
+        <form id="payForm" class="stack">
+          <select id="paySt" required></select>
+          <div class="r2">
+            <input id="payAmt" type="number" min="1" step="any" placeholder="Summa (so'm)" required />
+            <input id="payDate" type="date" required />
+          </div>
+          <input id="payNote" type="text" placeholder="Izoh (masalan: Dekabr oyi)" />
+          <button type="submit" class="btn">To'lovni saqlash</button>
+        </form>
+      </section>
+      <section class="card">
+        <div class="head"><h2>Shogirdlar bo'yicha jami</h2><input id="refDate" type="date" class="date-i" /></div>
+        <div id="stTotals"></div>
+      </section>
+      <section class="card">
+        <h2>To'lovlar tarixi</h2>
+        <div id="payHist"></div>
+      </section>
+    </main>
+
+    <main id="p-students" class="hidden">
+      <section class="card">
+        <h2 id="stFormTitle">🥋 Yangi o'quvchi qo'shish</h2>
+        <form id="stForm" class="stack">
+          <input id="stName" type="text" placeholder="O'quvchining ism-familiyasi" required />
+          <div>
+            <span class="lbl">Tug'ilgan sana</span>
+            <input id="stBirth" type="date" />
+          </div>
+          <div class="r2">
+            <select id="stBelt"><option>Oq kamar</option><option>Sariq kamar</option><option>Yashil kamar</option><option>Ko'k kamar</option><option>Jigarrang kamar</option><option>Qora kamar</option></select>
+            <select id="stGrp"><option>Kichik guruh</option><option>O'rta guruh</option><option>Katta guruh</option></select>
+          </div>
+          <input id="stParent" type="text" placeholder="Ota-onasining ism-familiyasi" />
+          <div class="r2">
+            <input id="stMahalla" type="text" placeholder="Mahalla (ustoz yozadi)" />
+            <input id="stPhone" type="tel" placeholder="Telefon raqami (+998...)" />
+          </div>
+          <div class="r2">
+            <button type="submit" id="stSaveBtn" class="btn">O'quvchini qo'shish</button>
+            <button type="button" id="stCancelBtn" class="btn-sec hidden">Bekor qilish</button>
+          </div>
+        </form>
+      </section>
+      <section class="card">
+        <h2>O'quvchilar ro'yxati</h2>
+        <div id="stList"></div>
+      </section>
+    </main>
+
+    <main id="p-profile" class="hidden">
+      <section class="card prof">
+        <div id="pAv" class="av" title="Galereyadan rasm tanlash">道</div>
+        <h2 id="pName">Sensei</h2>
+        <p id="pMail" class="sub">Ustoz profili va dojo logotipi</p>
+        <div class="badges" style="justify-content:center; margin:12px 0;">
+          <button type="button" id="pickPhotoBtn" class="pill">🖼️ Galereyadan rasm tanlash</button>
+          <button type="button" id="clearPhotoBtn" class="pill">🗑️ Rasmni o'chirish</button>
+        </div>
+        <form id="profForm" class="stack" style="text-align:left; margin-top:10px;">
+          <input id="inpDojoTitle" type="text" placeholder="Dojo yoki Ustoz nomi (masalan: Sensei)" />
+          <input id="inpDojoSub" type="text" placeholder="Tavsif yoki shior" />
+          <button type="submit" class="btn">Profilni saqlash</button>
+        </form>
+        <div style="margin-top:14px; border-top:1px solid var(--border); padding-top:12px;">
+          <button type="button" id="gLogin" class="gbtn"><span>G</span> Google akkaunt bilan kirish</button>
+          <button type="button" id="gOut" class="pill hidden" style="margin:0 auto;">Akkauntdan chiqish</button>
+          <div id="authMsg" class="note-box">Galereyadan rasm tanlab qo'yish mumkin. Google kirish esa ilova internet saytga (HTTPS) qo'yilganda ishlaydi.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="nav">
+    <button type="button" class="nb active" data-p="home"><i>🏠</i><span>Asosiy</span></button>
+    <button type="button" class="nb" data-p="payments"><i>💰</i><span>To'lovlar</span></button>
+    <button type="button" class="nb" data-p="students"><i>🥋</i><span>O'quvchilar</span></button>
+    <button type="button" class="nb" data-p="profile"><i>👤</i><span>Profil</span></button>
+  </nav>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, deleteDoc, doc, setDoc, updateDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyCLBI6XiqWt-SglY2GMtrwqOZz8Cmafns8",
+      authDomain: "sensei-fe41d.firebaseapp.com",
+      projectId: "sensei-fe41d",
+      storageBucket: "sensei-fe41d.firebasestorage.app",
+      messagingSenderId: "393861928072",
+      appId: "1:393861928072:web:f9a312a6af5b3527ea3b3d",
+      measurementId: "G-CKC3LERDH4"
+    });
+    const db = getFirestore(app), auth = getAuth(app);
+    const today = new Date().toISOString().slice(0, 10);
+    const attDate = document.getElementById("attDate"), payDate = document.getElementById("payDate"), refDate = document.getElementById("refDate");
+    attDate.value = payDate.value = refDate.value = today;
+
+    let students = [], attDocs = [], payments = [], editingStudentId = null;
+    let profileData = JSON.parse(localStorage.getItem("sensei_profile") || "null") || {
+      title: "Sensei", sub: "O'quvchilar bazasi, kunlik davomat, to'lovlar va sinxronlash", photo: ""
+    };
+
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const som = (n) => `${Number(n || 0).toLocaleString("uz-UZ")} so'm`;
+    const sync = (t, ok = true) => { document.getElementById("syncTxt").textContent = t; document.getElementById("dot").style.background = ok ? "#22c55e" : "#ef4444"; };
+
+    function renderAvatarContent(val) {
+      if (!val) return "道";
+      if (/^(https?:\/\/|data:image\/)/i.test(val.trim())) {
+        return `<img src="${esc(val.trim())}" alt="Profil" onerror="this.parentElement.textContent='道'" />`;
+      }
+      return "道";
+    }
+
+    function applyProfileUI() {
+      document.getElementById("heroTitle").textContent = profileData.title || "Sensei";
+      document.getElementById("heroSub").textContent = profileData.sub || "";
+      document.getElementById("pName").textContent = profileData.title || "Sensei";
+      document.getElementById("inpDojoTitle").value = profileData.title || "";
+      document.getElementById("inpDojoSub").value = profileData.sub || "";
+      const html = renderAvatarContent(profileData.photo);
+      document.getElementById("heroLogoInner").innerHTML = html;
+      document.getElementById("pAv").innerHTML = html;
+    }
+    applyProfileUI();
+
+    async function saveProfile(next) {
+      profileData = { ...profileData, ...next };
+      try {
+        localStorage.setItem("sensei_profile", JSON.stringify(profileData));
+      } catch (_) {}
+      applyProfileUI();
+      try {
+        await setDoc(doc(db, "settings", "dojo_profile"), { ...profileData, updatedAt: serverTimestamp() });
+        sync("Profil saqlandi", true);
+      } catch (_) {
+        sync("Rasm saqlandi", true);
+      }
+    }
+
+    const galleryInput = document.getElementById("galleryInput");
+    const openGallery = () => { galleryInput.value = ""; galleryInput.click(); };
+    document.getElementById("heroLogo").addEventListener("click", openGallery);
+    document.getElementById("pAv").addEventListener("click", openGallery);
+    document.getElementById("pickPhotoBtn").addEventListener("click", openGallery);
+    document.getElementById("clearPhotoBtn").addEventListener("click", () => saveProfile({ photo: "" }));
+
+    galleryInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const size = 240;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) / 2;
+          const sy = (img.height - side) / 2;
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+          saveProfile({ photo: dataUrl });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("profForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      saveProfile({
+        title: document.getElementById("inpDojoTitle").value.trim() || "Sensei",
+        sub: document.getElementById("inpDojoSub").value.trim()
+      });
+    });
+
+    onSnapshot(doc(db, "settings", "dojo_profile"), (snap) => {
+      if (snap.exists()) {
+        const d = snap.data();
+        profileData = {
+          title: d.title || "Sensei",
+          sub: d.sub || "",
+          photo: /^(https?:\/\/|data:image\/)/i.test(d.photo || "") ? d.photo : ""
+        };
+        try {
+          localStorage.setItem("sensei_profile", JSON.stringify(profileData));
+        } catch (_) {}
+        applyProfileUI();
+      }
+    });
+
+    function weekBounds(ds) {
+      const [y, m, d] = ds.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d)), day = dt.getUTCDay();
+      const s = new Date(dt); s.setUTCDate(dt.getUTCDate() + (day === 0 ? -6 : 1 - day));
+      const e = new Date(s); e.setUTCDate(s.getUTCDate() + 6);
+      return { s: s.toISOString().slice(0, 10), e: e.toISOString().slice(0, 10) };
+    }
+
+    const ths = ["", "t-blue", "t-green"];
+    let ti = Number(localStorage.getItem("sensei_th") || 0);
+    if (ths[ti]) document.body.classList.add(ths[ti]);
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      if (ths[ti]) document.body.classList.remove(ths[ti]);
+      ti = (ti + 1) % ths.length;
+      if (ths[ti]) document.body.classList.add(ths[ti]);
+      localStorage.setItem("sensei_th", ti);
+    });
+
+    document.querySelectorAll(".nb").forEach((b) => b.addEventListener("click", () => {
+      document.querySelectorAll(".nb").forEach((x) => x.classList.remove("active"));
+      b.classList.add("active");
+      ["home", "payments", "students", "profile"].forEach((p) => document.getElementById("p-" + p).classList.toggle("hidden", p !== b.dataset.p));
+      renderAll();
+    }));
+
+    onSnapshot(query(collection(db, "students"), orderBy("createdAt", "asc")), (snap) => {
+      students = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      sync("Firestore Onlayn (Live)", true); renderAll();
+    }, () => sync("Ulanish xatosi", false));
+    onSnapshot(collection(db, "attendance"), (snap) => { attDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderHome(); });
+    onSnapshot(collection(db, "payments"), (snap) => { payments = snap.docs.map((d) => ({ id: d.id, ...d.data() })); renderPayments(); renderHome(); });
+
+    function resetStudentForm() {
+      editingStudentId = null;
+      document.getElementById("stForm").reset();
+      document.getElementById("stFormTitle").textContent = "🥋 Yangi o'quvchi qo'shish";
+      document.getElementById("stSaveBtn").textContent = "O'quvchini qo'shish";
+      document.getElementById("stCancelBtn").classList.add("hidden");
+    }
+
+    document.getElementById("stCancelBtn").addEventListener("click", resetStudentForm);
+
+    document.getElementById("stForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("stName").value.trim();
+      if (!name) return;
+      const payload = {
+        name,
+        birthDate: document.getElementById("stBirth").value || "",
+        belt: document.getElementById("stBelt").value,
+        group: document.getElementById("stGrp").value,
+        parentName: document.getElementById("stParent").value.trim(),
+        mahalla: document.getElementById("stMahalla").value.trim(),
+        phone: document.getElementById("stPhone").value.trim()
+      };
+      if (editingStudentId) {
+        await updateDoc(doc(db, "students", editingStudentId), payload);
+        sync("O'quvchi yangilandi", true);
+      } else {
+        await addDoc(collection(db, "students"), { ...payload, createdAt: serverTimestamp() });
+        sync("O'quvchi saqlandi", true);
+      }
+      resetStudentForm();
+    });
+
+    document.getElementById("payForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const sid = document.getElementById("paySt").value, amt = Number(document.getElementById("payAmt").value), dt = document.getElementById("payDate").value, note = document.getElementById("payNote").value.trim();
+      const st = students.find((x) => x.id === sid);
+      if (!sid || !amt || amt <= 0 || !dt) return;
+      await addDoc(collection(db, "payments"), { studentId: sid, studentName: st ? st.name : "O'quvchi", amount: amt, date: dt, note, createdAt: serverTimestamp() });
+      document.getElementById("payAmt").value = ""; document.getElementById("payNote").value = ""; sync("To'lov yozildi", true);
+    });
+
+    async function mark(sid, status) {
+      await setDoc(doc(db, "attendance", `${attDate.value}_${sid}`), { studentId: sid, date: attDate.value, status, updatedAt: serverTimestamp() });
+    }
+
+    function renderHome() {
+      const ds = attDate.value || today, grp = document.getElementById("grpSel").value, qv = document.getElementById("qInp").value.trim().toLowerCase();
+      const map = {}; attDocs.forEach((d) => { if (d.date === ds) map[d.studentId] = d.status; });
+      let p = 0, l = 0, a = 0;
+      students.forEach((s) => { if (map[s.id] === "present") p++; else if (map[s.id] === "late") l++; else a++; });
+      document.getElementById("sTot").textContent = students.length;
+      document.getElementById("sOk").textContent = p; document.getElementById("sLate").textContent = l; document.getElementById("sNo").textContent = a;
+      document.getElementById("sDate").textContent = "Sana: " + ds;
+
+      const list = students.filter((s) => (grp === "all" || (s.group || "Kichik guruh") === grp) && (!qv || (s.name || "").toLowerCase().includes(qv)));
+      const box = document.getElementById("attList");
+      if (!list.length) { box.innerHTML = `<div class="empty">O'quvchi topilmadi. "O'quvchilar" bo'limidan qo'shing.</div>`; return; }
+      box.innerHTML = list.map((s) => {
+        const st = map[s.id];
+        const bdg = st === "present" ? `<span class="b p">Keldi</span>` : st === "late" ? `<span class="b l">Sababli</span>` : st === "absent" ? `<span class="b a">Kelmadi</span>` : `<span class="b n">Belgilanmagan</span>`;
+        return `<div class="item"><div><div class="it-t">${esc(s.name)} ${bdg}</div><div class="it-m">${esc(s.belt || "Oq kamar")} · ${esc(s.group || "Kichik guruh")}${s.phone ? " · 📞 " + esc(s.phone) : ""}</div></div><div class="acts"><button type="button" class="ab ab-ok" data-s="present" data-i="${s.id}">Keldi</button><button type="button" class="ab ab-l" data-s="late" data-i="${s.id}">Sababli</button><button type="button" class="ab ab-no" data-s="absent" data-i="${s.id}">Yo'q</button></div></div>`;
+      }).join("");
+      box.querySelectorAll("[data-s]").forEach((b) => b.addEventListener("click", () => mark(b.dataset.i, b.dataset.s)));
+    }
+
+    function renderPayments() {
+      const rf = refDate.value || today, { s: ws, e: we } = weekBounds(rf), mp = rf.slice(0, 7), yp = rf.slice(0, 4);
+      let w = 0, m = 0, y = 0; const mm = {}, ym = {};
+      const srt = [...payments].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      srt.forEach((p) => {
+        const amt = Number(p.amount || 0), d = p.date || "";
+        if (d >= ws && d <= we) w += amt;
+        if (d.startsWith(mp)) { m += amt; mm[p.studentId] = (mm[p.studentId] || 0) + amt; }
+        if (d.startsWith(yp)) { y += amt; ym[p.studentId] = (ym[p.studentId] || 0) + amt; }
+      });
+      document.getElementById("sumW").textContent = som(w); document.getElementById("rngW").textContent = `${ws} — ${we}`;
+      document.getElementById("sumM").textContent = som(m); document.getElementById("rngM").textContent = `${mp} oyi`;
+      document.getElementById("sumY").textContent = som(y); document.getElementById("rngY").textContent = `${yp}-yil`;
+      document.getElementById("hMonth").textContent = som(m); document.getElementById("hYear").textContent = som(y);
+
+      const sel = document.getElementById("paySt"), prev = sel.value;
+      sel.innerHTML = students.length ? students.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join("") : `<option value="">Avval o'quvchi qo'shing</option>`;
+      if (prev && students.some((s) => s.id === prev)) sel.value = prev;
+
+      document.getElementById("stTotals").innerHTML = students.length ? students.map((s) =>
+        `<div class="item"><div><div class="it-t">${esc(s.name)}</div><div class="it-m">Yillik (${yp}): ${som(ym[s.id] || 0)}</div></div><div class="ok" style="font-weight:800;">${som(mm[s.id] || 0)}</div></div>`
+      ).join("") : `<div class="empty">O'quvchilar yo'q.</div>`;
+
+      const hist = document.getElementById("payHist");
+      hist.innerHTML = srt.length ? srt.map((p) =>
+        `<div class="item"><div><div class="it-t">${esc(p.studentName || "O'quvchi")} — <span class="ok">${som(p.amount)}</span></div><div class="it-m">${esc(p.date || "")}${p.note ? " · " + esc(p.note) : ""}</div></div><button type="button" class="ab-d" data-dp="${p.id}">×</button></div>`
+      ).join("") : `<div class="empty">To'lovlar hali kiritilmagan.</div>`;
+      hist.querySelectorAll("[data-dp]").forEach((b) => b.addEventListener("click", async () => { await deleteDoc(doc(db, "payments", b.dataset.dp)); }));
+    }
+
+    function renderStudents() {
+      const box = document.getElementById("stList");
+      box.innerHTML = students.length ? students.map((s) => {
+        const extra = [
+          s.birthDate ? `🎂 ${esc(s.birthDate)}` : "",
+          s.parentName ? `👨‍👩‍👦 ${esc(s.parentName)}` : "",
+          s.mahalla ? `🏘️ ${esc(s.mahalla)}` : "",
+          s.phone ? `📞 ${esc(s.phone)}` : ""
+        ].filter(Boolean).join(" · ");
+        return `
+          <div class="item">
+            <div>
+              <div class="it-t">${esc(s.name)}</div>
+              <div class="it-m">${esc(s.belt || "Oq kamar")} · ${esc(s.group || "Kichik guruh")}</div>
+              ${extra ? `<div class="it-m">${extra}</div>` : ""}
+            </div>
+            <div class="acts">
+              <button type="button" class="ab-e" data-es="${s.id}">Tahrir</button>
+              <button type="button" class="ab-d" data-ds="${s.id}">O'chirish</button>
+            </div>
+          </div>
+        `;
+      }).join("") : `<div class="empty">Hali o'quvchi yo'q.</div>`;
+
+      box.querySelectorAll("[data-es]").forEach((b) => b.addEventListener("click", () => {
+        const st = students.find((x) => x.id === b.dataset.es);
+        if (!st) return;
+        editingStudentId = st.id;
+        document.getElementById("stName").value = st.name || "";
+        document.getElementById("stBirth").value = st.birthDate || "";
+        document.getElementById("stBelt").value = st.belt || "Oq kamar";
+        document.getElementById("stGrp").value = st.group || "Kichik guruh";
+        document.getElementById("stParent").value = st.parentName || "";
+        document.getElementById("stMahalla").value = st.mahalla || "";
+        document.getElementById("stPhone").value = st.phone || "";
+        document.getElementById("stFormTitle").textContent = "✏️ O'quvchini tahrirlash";
+        document.getElementById("stSaveBtn").textContent = "O'zgarishni saqlash";
+        document.getElementById("stCancelBtn").classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }));
+
+      box.querySelectorAll("[data-ds]").forEach((b) => b.addEventListener("click", async () => {
+        if (editingStudentId === b.dataset.ds) resetStudentForm();
+        await deleteDoc(doc(db, "students", b.dataset.ds));
+      }));
+    }
+
+    function renderAll() { renderHome(); renderPayments(); renderStudents(); }
+    attDate.addEventListener("change", renderHome); document.getElementById("grpSel").addEventListener("change", renderHome);
+    document.getElementById("qInp").addEventListener("input", renderHome); refDate.addEventListener("change", renderPayments);
+
+    const prov = new GoogleAuthProvider();
+    const authMsg = document.getElementById("authMsg");
+    getRedirectResult(auth).catch(() => {});
+
+    document.getElementById("gLogin").addEventListener("click", async () => {
+      try { await signInWithPopup(auth, prov); }
+      catch (err) {
+        if (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment") {
+          authMsg.textContent = "Popup bloklandi, sahifa orqali Google kirishga o'tilmoqda...";
+          await signInWithRedirect(auth, prov);
+        } else {
+          authMsg.textContent = "Google kirish xatosi: " + (err.message || err.code);
+        }
+      }
+    });
+    document.getElementById("gOut").addEventListener("click", () => signOut(auth));
+    onAuthStateChanged(auth, (u) => {
+      if (u) {
+        document.getElementById("pMail").textContent = u.email || "Google akkaunt ulangan";
+        if (u.photoURL && !profileData.photo) saveProfile({ photo: u.photoURL });
+      }
+      document.getElementById("gLogin").classList.toggle("hidden", !!u);
+      document.getElementById("gOut").classList.toggle("hidden", !u);
+    });
+  </script>
+</body>
+</html>
